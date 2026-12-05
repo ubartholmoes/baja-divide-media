@@ -14,7 +14,7 @@ saves the tool results as JSON, and uses this script for the rest:
   inbox.py skip ID [ID ...]             -> same as done, for files Ulrich does not want to use
   inbox.py reset ID [ID ...]            -> make files pending again
 """
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(ROOT, "stories", "inbox.json")
@@ -47,7 +47,8 @@ if cmd == "pending":
             continue
         fid = e.get("file_id") or e.get("id")
         size = (e.get("file") or {}).get("size") or e.get("size")
-        if fid in used or f'{e["name"]}|{size}' in used:   # same file uploaded again gets a new id
+        base = re.sub(r" \(\d+\)(?=\.[^.]+$)", "", e["name"])   # Dropbox renames re-uploads "IMG_1 (1).heic"
+        if fid in used or f'{e["name"]}|{size}' in used or f'{base}|{size}' in used:   # re-upload gets a new id
             continue
         out.append({"name": e["name"], "id": fid,
                     "modified": e.get("client_modified") or e.get("modified_time"),
