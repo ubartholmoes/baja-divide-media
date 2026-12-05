@@ -163,12 +163,21 @@ b.line(poly, fill=TERRA + (255,), width=5 * SS, joint="curve")
 b.line([(px0 * SS, py1 * SS), (px1 * SS, py1 * SS)], fill=INK + (140,), width=2 * SS)
 fpl = font("Inter Bold", 17 * SS)
 shown = [p for p in places if km + 8 < p["km"] < k1 - 4 and not p.get("near") and p["note"]][:4]
+boxes = []                                           # placed labels: no overlaps (lift once, else skip the label)
 for p in shown:
     x = X(p["km"]) * SS; yy = Y(at(ele, p["km"])) * SS
     b.line([(x, yy - 14 * SS), (x, py1 * SS)], fill=INK + (90,), width=2 * SS)
     b.ellipse([x - 6 * SS, yy - 6 * SS, x + 6 * SS, yy + 6 * SS], fill=PAPER + (255,), outline=INK + (255,), width=2 * SS)
-    lbl = p["name"].upper(); tw = b.textlength(lbl, font=fpl)
-    b.text((max(px0 * SS, min(px1 * SS - tw, x - tw / 2)), yy - 44 * SS), lbl, font=fpl, fill=INK + (255,), stroke_width=4 * SS, stroke_fill=PAPER + (255,))
+    lbl = p["name"].upper(); tw = b.textlength(lbl, font=fpl); lh = 22 * SS; pad = 10 * SS
+    lx = max(px0 * SS, min(px1 * SS - tw, x - tw / 2))
+    for ly in (yy - 44 * SS, yy - 70 * SS):
+        box = (lx - pad, ly, lx + tw + pad, ly + lh)
+        if not any(box[0] < o[2] and o[0] < box[2] and box[1] < o[3] and o[1] < box[3] for o in boxes): break
+    else:
+        continue
+    boxes.append(box)
+    if ly < yy - 50 * SS: b.line([(x, ly + lh), (x, yy - 14 * SS)], fill=INK + (90,), width=2 * SS)
+    b.text((lx, ly), lbl, font=fpl, fill=INK + (255,), stroke_width=4 * SS, stroke_fill=PAPER + (255,))
 # high point marker
 x = X(top_k) * SS; yy = Y(top_e) * SS
 b.polygon([(x, yy - 16 * SS), (x - 9 * SS, yy - 30 * SS), (x + 9 * SS, yy - 30 * SS)], fill=TERRA + (255,))
