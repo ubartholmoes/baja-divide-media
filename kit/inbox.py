@@ -10,7 +10,7 @@ saves the tool results as JSON, and uses this script for the rest:
 
   inbox.py pending LIST.json            -> new files (not yet used), oldest first, as JSON list
   inbox.py fetch LINKS.json DIR         -> download every download_url into DIR (single-use URLs, curl)
-  inbox.py done ID [ID ...]             -> mark files as used (after they were posted / on request), ID = "id:..."
+  inbox.py done KEY [KEY ...]           -> mark files as used (after posting); KEY = "id:..." and "NAME|SIZE" (both!)
   inbox.py skip ID [ID ...]             -> same as done, for files Ulrich does not want to use
   inbox.py reset ID [ID ...]            -> make files pending again
 """
@@ -46,11 +46,12 @@ if cmd == "pending":
         if e.get("object_type", "file") != "file" or not e["name"].lower().endswith(MEDIA):
             continue
         fid = e.get("file_id") or e.get("id")
-        if fid in used:
+        size = (e.get("file") or {}).get("size") or e.get("size")
+        if fid in used or f'{e["name"]}|{size}' in used:   # same file uploaded again gets a new id
             continue
         out.append({"name": e["name"], "id": fid,
                     "modified": e.get("client_modified") or e.get("modified_time"),
-                    "size": (e.get("file") or {}).get("size") or e.get("size")})
+                    "size": size})
     out.sort(key=lambda x: (x["modified"] or "", x["name"]))
     print(json.dumps(out, indent=1, ensure_ascii=False))
 elif cmd == "fetch":
@@ -68,6 +69,7 @@ elif cmd == "fetch":
         sys.exit(f"{bad} download(s) failed – links are single-use: create new ones with download_link and retry. "
                  "If the proxy refuses *.dropboxusercontent.com, use the Mac fallback (device_stage_files).")
 elif cmd in ("done", "skip", "reset"):
+    # args: id:... or NAME|SIZE (pass both so a re-upload of the same file is recognised)
     s = load()
     for h in sys.argv[2:]:
         if cmd == "reset": s["used"].pop(h, None)
