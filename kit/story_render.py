@@ -152,8 +152,9 @@ else:
     d.text((L + 2, STAMP_Y + 2), km_txt, font=fkm, fill=(0, 0, 0, 90), anchor="ls")
     d.text((L, STAMP_Y), km_txt, font=fkm, fill=(255, 255, 255, 255), anchor="ls")
     xs = L + d.textlength(km_txt, font=fkm) + 26
-    d.line([(xs - 13, STAMP_Y - 66), (xs - 13, STAMP_Y - 2)], fill=TERRA + (255,), width=4)
     parts = ([f"DAY {day}"] if day else []) + ([time_s] if time_s else [])
+    if parts or place:   # divider only when something stands to its right
+        d.line([(xs - 13, STAMP_Y - 66), (xs - 13, STAMP_Y - 2)], fill=TERRA + (255,), width=4)
     line1 = "  ·  ".join(parts)
     lines = []
     if line1: lines.append((line1, fsub, GOLD + (255,), 2))
