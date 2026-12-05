@@ -10,7 +10,7 @@ i.e. the lead grows to ~3 % of the elapsed time), starting 30.12.2026 10:00 in T
                                                  spaced ~40 min, plus "now" (km/day/time at H)
   testmode.py feed OUT.kml [--hour H]        -> fake Garmin MapShare KML (pings every 20 min) up to race hour H,
                                                  for day_recap.py --feed OUT.kml
-Without --hour a random race hour between 30 and 230 is picked (seeded by --seed, default: today's date).
+Without --hour a random afternoon/evening (14-20 h local) on race day 2-10 is picked (seeded by --seed, default: today).
 Pass the slot values to the renderers as --km/--day/--time (story_render, fkt_board, text_story),
 --km to next_day, and --feed/--day (= now.day) to day_recap.
 """
@@ -27,7 +27,9 @@ ap.add_argument("cmd", choices=["plan", "feed"]); ap.add_argument("arg")
 ap.add_argument("--hour", type=float); ap.add_argument("--seed", default=dt.date.today().isoformat())
 ap.add_argument("--pace", type=float, default=1.03)
 a = ap.parse_args()
-H = a.hour if a.hour is not None else random.Random(a.seed).uniform(30, 230)
+if a.hour is not None: H = a.hour
+else:   # a riding afternoon/evening (14:00-20:00 local) on race day 2-10, so photos and the day recap look real
+    rnd = random.Random(a.seed); H = (rnd.randint(2, 10) - 1) * 24 + rnd.uniform(14, 20) - 10
 
 def offset(km): return -7 if km >= BCS_KM else -8
 def km_at(h):

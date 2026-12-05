@@ -52,6 +52,7 @@ if day and time_s:
     t0 = dt.datetime.strptime(a.start, "%Y-%m-%d %H:%M")
     now = dt.datetime.combine(START + dt.timedelta(days=day - 1), dt.datetime.strptime(time_s, "%H:%M").time())
     el = (now - t0).total_seconds() / 3600
+    if km >= 1180: el -= 1          # Baja California Sur is UTC-7, the start clock (Tecate) UTC-8
     from fkt_splits import record_h_at, record_km_at   # 2022 record pings, linear fallback
     ghost_km = record_km_at(el, ROUTE, a.record_h); delta = el - record_h_at(km, ROUTE, a.record_h)
 step = D["profile_step_km"]; climb = D["climb_cum_m"]
