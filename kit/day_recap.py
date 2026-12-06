@@ -163,13 +163,15 @@ if HAS_CHART:
     spaced(d, (L, cy0 - 26), "VS. FKT RECORD", font("Inter ExtraBold", 21), SAND + (200,), 3)
     spaced(d, (R_, cy0 - 26), ("▲ " if ahead else "▼ ") + hm(now_gap) + (" H AHEAD" if ahead else " H BEHIND"),
            font("Inter ExtraBold", 24), col + (255,), 2, "rs")
-    X0, X1 = L, R_; days_total = 11
+    X0, X1 = L, R_; days_total = max(11, day)
     gmax = max(2.0, max(abs(g) for _, g in gap)) * 1.15
-    X = lambda h: X0 + h / (days_total * 24) * (X1 - X0)
+    # x = hours since local midnight before the start (start 10:00), so the day ticks sit on local midnights
+    # and match the day numbers above (calendar day, local time; BCS shifts that by 1 h – too small to see)
+    X = lambda h: X0 + (h + 10) / (days_total * 24) * (X1 - X0)
     Y = lambda g: (cy0 + cy1) / 2 - g / gmax * (cy1 - cy0) / 2
     big = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0)); b = ImageDraw.Draw(big)
     for dd in range(1, days_total):                                          # day grid
-        b.line([(X(dd * 24) * SS, cy0 * SS), (X(dd * 24) * SS, cy1 * SS)], fill=SAND + (28,), width=1 * SS)
+        b.line([(X(dd * 24 - 10) * SS, cy0 * SS), (X(dd * 24 - 10) * SS, cy1 * SS)], fill=SAND + (28,), width=1 * SS)
     z = Y(0)
     pts = [(X(h) * SS, Y(g) * SS) for h, g in gap]
     up = [(x, min(y, z * SS)) for x, y in pts]; dn = [(x, max(y, z * SS)) for x, y in pts]
@@ -183,7 +185,7 @@ if HAS_CHART:
     spaced(d, (X1, z - 8), "FKT PACE", font("Inter Bold", 16), SAND + (170,), 2, "rs")
     fd = font("Inter Bold", 16)
     for dd in range(1, days_total + 1):
-        d.text((X((dd - 0.5) * 24), cy1 + 24), str(dd), font=fd, fill=SAND + (150 if dd != day else 255,), anchor="ms")
+        d.text((X((dd - 0.5) * 24 - 10), cy1 + 24), str(dd), font=fd, fill=SAND + (150 if dd != day else 255,), anchor="ms")
 
 # ---------- route bar with today's stretch ----------
 by = BY; bx0, bx1 = L, R_
