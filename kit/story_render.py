@@ -32,6 +32,7 @@ def font(name, size):
 ap = argparse.ArgumentParser()
 ap.add_argument("photo"); ap.add_argument("out")
 ap.add_argument("--km", type=float); ap.add_argument("--day", type=int); ap.add_argument("--time"); ap.add_argument("--place")
+ap.add_argument("--tminus", type=int, help="countdown days before the start (default: from the photo date, else today)")
 ap.add_argument("--focus", type=float, default=0.5); ap.add_argument("--hfocus", type=float, default=0.5)
 ap.add_argument("--grade", type=float, default=1.0)
 ap.add_argument("--live", choices=["A", "B"], help="live-tracking story instead of the KM stamp (every 5th story)")
@@ -148,17 +149,29 @@ elif a.live == "B":  # small LIVE TRACKING label, big URL, tiny "Link in Bio" un
     d.text((L + 2, STAMP_Y - 18), t, font=fu, fill=(0, 0, 0, 90), anchor="ls"); d.text((L, STAMP_Y - 20), t, font=fu, fill=(255, 255, 255, 255), anchor="ls")
     soft((L + 2, STAMP_Y + 6), "LINK IN BIO", font("Inter Bold", 16), SAND + (235,), 2.5)
 else:
-    km_txt = f"KM {int(round(km)):,}".replace(",", ".") if km is not None else "ROAD TO BAJA"
+    # before the start: countdown "T–17" (days until 30.12.) instead of the km figure, "ROAD TO BAJA" next to it
+    ref = shot.date() if shot else dt.date.today()
+    tminus = a.tminus if a.tminus is not None else ((START - ref).days if km is None and day is None and ref < START else None)
+    if km is None and tminus is not None and tminus > 0:
+        km_txt = f"T\u2013{tminus}"
+        parts_pre = ["ROAD TO BAJA"]
+    else:
+        km_txt = f"KM {int(round(km)):,}".replace(",", ".") if km is not None else "ROAD TO BAJA"
+        parts_pre = []
     d.text((L + 2, STAMP_Y + 2), km_txt, font=fkm, fill=(0, 0, 0, 90), anchor="ls")
     d.text((L, STAMP_Y), km_txt, font=fkm, fill=(255, 255, 255, 255), anchor="ls")
     xs = L + d.textlength(km_txt, font=fkm) + 26
     parts = ([f"DAY {day}"] if day else []) + ([time_s] if time_s else [])
-    if parts or place:   # divider only when something stands to its right
+    if parts_pre:   # countdown: gold "ROAD TO BAJA", time in sand below
+        lines_pre = [("ROAD TO BAJA", fsub, GOLD + (255,), 2)] + ([(time_s, fpl, SAND + (245,), 1.5)] if time_s else [])
+    if parts or place or parts_pre:   # divider only when something stands to its right
         d.line([(xs - 13, STAMP_Y - 66), (xs - 13, STAMP_Y - 2)], fill=TERRA + (255,), width=4)
     line1 = "  ·  ".join(parts)
     lines = []
-    if line1: lines.append((line1, fsub, GOLD + (255,), 2))
-    if place: lines.append((("NEAR " + place).upper(), fpl, SAND + (245,), 1.5))
+    if parts_pre: lines = lines_pre
+    else:
+        if line1: lines.append((line1, fsub, GOLD + (255,), 2))
+        if place: lines.append((("NEAR " + place).upper(), fpl, SAND + (245,), 1.5))
     ys = {1: [-18], 2: [-34, -3], 3: [-52, -26, 0]}[len(lines)] if lines else []
     for (t_, f_, c_, tr_), yy in zip(lines, ys):
         soft((xs, STAMP_Y + yy), t_, f_, c_, tr_)
@@ -179,4 +192,4 @@ spaced(d, (x0 / SS, FOOT_Y + 30), "TECATE", fl, SAND + (220,), 1.5)
 t = "SAN JOSÉ DEL CABO"; spaced(d, (x1 / SS - text_w(d, t, fl, 1.5), FOOT_Y + 30), t, fl, SAND + (220,), 1.5)
 
 im.convert("RGB").save(a.out, quality=92, subsampling=0)
-print("saved", a.out, {"km": km, "day": day, "time": time_s, "place": place})
+print("saved", a.out, {"km": km, "day": day, "time": time_s, "place": place, "tminus": locals().get("tminus")})
