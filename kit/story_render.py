@@ -72,8 +72,8 @@ if a.grade > 0:
 im = im.convert("RGBA")
 
 # ---- compact stamp + footer, low in the frame (Instagram covers ~the bottom 230 px) ----
-FOOT_Y = 1672          # route bar centre line
-STAMP_Y = 1600         # baseline of the KM figure
+FOOT_Y = 1772          # route bar centre line (moved 100 px down on 16.12.2026)
+STAMP_Y = 1700         # baseline of the KM figure
 GH = 560
 g = Image.new("L", (1, GH))
 for y in range(GH): g.putpixel((0, y), int(235 * (y / (GH - 1)) ** 1.25))

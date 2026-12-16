@@ -94,7 +94,7 @@ if a.grade > 0:
 
 # ---- measure the text block (anchored to the footer, grows upwards) ----
 L, R_ = 64, W - 64
-FOOT_Y = 1672
+FOOT_Y = 1772   # same as story_render.py
 meas = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
 fh, fb, ft, fp = font("Anton", 116), font("Inter ExtraBold", 40), font("Inter ExtraBold", 24), font("Inter Bold", 22)
 hl = wrap(meas, a.headline.upper(), fh, R_ - L, 1)
