@@ -37,6 +37,7 @@ ap.add_argument("--focus", type=float, default=0.5); ap.add_argument("--hfocus",
 ap.add_argument("--grade", type=float, default=1.0)
 ap.add_argument("--live", choices=["A", "B"], help="live-tracking story instead of the KM stamp (every 5th story)")
 ap.add_argument("--live-url", default="WWW.UBA-CYCLING.DE/LIVE")
+ap.add_argument("--overlay-only", action="store_true", help="output only gradient + stamp + footer as a transparent PNG (for video stories)")
 a = ap.parse_args()
 
 src = Image.open(a.photo); ex = src.getexif()
@@ -67,9 +68,10 @@ if im.width / im.height > r:
 else:
     nh = round(im.width / r); y0 = round((im.height - nh) * a.focus); im = im.crop((0, y0, im.width, y0 + nh))
 im = im.resize((W, H), Image.LANCZOS)
-if a.grade > 0:
+if a.grade > 0 and not a.overlay_only:
     from desert_grade import apply_grade; im = apply_grade(im, a.grade)
 im = im.convert("RGBA")
+if a.overlay_only: im = Image.new("RGBA", (W, H), (0, 0, 0, 0))   # video stories: layer over the moving picture
 
 # ---- compact stamp + footer, low in the frame (Instagram covers ~the bottom 230 px) ----
 FOOT_Y = 1772          # route bar centre line (moved 100 px down on 16.12.2026)
@@ -191,5 +193,6 @@ d = ImageDraw.Draw(im); fl = font("Inter Bold", 15)
 spaced(d, (x0 / SS, FOOT_Y + 30), "TECATE", fl, SAND + (220,), 1.5)
 t = "SAN JOSÉ DEL CABO"; spaced(d, (x1 / SS - text_w(d, t, fl, 1.5), FOOT_Y + 30), t, fl, SAND + (220,), 1.5)
 
-im.convert("RGB").save(a.out, quality=92, subsampling=0)
+if a.overlay_only: im.save(a.out)            # RGBA PNG
+else: im.convert("RGB").save(a.out, quality=92, subsampling=0)
 print("saved", a.out, {"km": km, "day": day, "time": time_s, "place": place, "tminus": locals().get("tminus")})
