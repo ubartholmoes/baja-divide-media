@@ -44,7 +44,13 @@ if cd:
     except ValueError:
         try: shot = dt.datetime.strptime(cd[:19], "%Y-%m-%dT%H:%M:%S")
         except ValueError: shot = None
-time_s = a.time or (shot.strftime("%H:%M") if shot else None)       # local time as recorded on the phone
+loc = tags.get("com.apple.quicktime.location.ISO6709")
+_m = re.match(r"([+-]\d+\.\d+)([+-]\d+\.\d+)", loc) if loc else None
+_lat, _lon = (float(_m.group(1)), float(_m.group(2))) if _m else (None, None)
+if shot is not None:
+    from exiftime import aware_to_baja
+    shot = aware_to_baja(shot, _lat, _lon)                        # Baja local time if shot there
+time_s = a.time or (shot.strftime("%H:%M") if shot else None)
 sdate = shot.date() if shot else None
 day = a.day if a.day is not None else ((sdate - START).days + 1 if sdate and sdate >= START else None)
 km = a.km

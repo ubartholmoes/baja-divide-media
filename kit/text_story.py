@@ -14,6 +14,7 @@ The output reports headline_lines / text_lines: keep headline <= 2 and text <= 4
 import argparse, datetime as dt, json, math, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 KIT = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, KIT)
+from exiftime import shot_time
 try:
     import pillow_heif; pillow_heif.register_heif_opener()
 except ImportError:
@@ -68,7 +69,7 @@ a = ap.parse_args()
 src = Image.open(a.photo); ex = src.getexif(); sub, gps = ex.get_ifd(0x8769), ex.get_ifd(0x8825)
 shot = None
 if sub.get(36867):
-    try: shot = dt.datetime.strptime(sub[36867], "%Y:%m:%d %H:%M:%S")
+    try: shot = shot_time(sub, gps)          # Baja local time (phone may still be on home time)
     except ValueError: pass
 time_s = a.time or (shot.strftime("%H:%M") if shot else None)
 day = a.day if a.day is not None else ((shot.date() - START).days + 1 if shot and shot.date() >= START else None)
