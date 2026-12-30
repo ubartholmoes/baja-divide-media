@@ -30,7 +30,7 @@ def font(name, size):
 ap = argparse.ArgumentParser()
 ap.add_argument("photo"); ap.add_argument("out")
 ap.add_argument("--km", type=float); ap.add_argument("--day", type=int); ap.add_argument("--time")
-ap.add_argument("--record-h", type=float, default=253.4); ap.add_argument("--start", default="2026-12-30 10:00")
+ap.add_argument("--record-h", type=float, default=253.4); ap.add_argument("--start", default="2026-12-30 08:00")
 a = ap.parse_args()
 
 # ---------- data from EXIF (same logic as story_render) ----------

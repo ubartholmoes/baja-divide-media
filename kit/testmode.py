@@ -4,7 +4,7 @@
 Used when Ulrich adds "test" to a command. Nothing built in test mode is ever published, pushed or counted.
 
 The fake race replays the 2022 record run (with its real stops) a little faster (pace factor, default 1.03,
-i.e. the lead grows to ~3 % of the elapsed time), starting 30.12.2026 10:00 in Tecate.
+i.e. the lead grows to ~3 % of the elapsed time), starting 30.12.2026 08:00 in Tecate.
 
   testmode.py plan N [--hour H] [--seed S]   -> JSON: N photo slots (km, day, time) ending at race hour H,
                                                  spaced ~40 min, plus "now" (km/day/time at H)
@@ -20,7 +20,7 @@ from fkt_splits import record_km_at
 
 D = json.load(open(os.path.join(KIT, "route_data.json"), encoding="utf-8"))
 ROUTE, TR, RECORD_H, BCS_KM = D["route_km"], D["track"], 253.4, 1180
-START_UTC = dt.datetime(2026, 12, 30, 18, 0, tzinfo=dt.timezone.utc)      # 10:00 PST in Tecate
+START_UTC = dt.datetime(2026, 12, 30, 16, 0, tzinfo=dt.timezone.utc)      # 08:00 PST in Tecate
 
 ap = argparse.ArgumentParser()
 ap.add_argument("cmd", choices=["plan", "feed"]); ap.add_argument("arg")
@@ -29,7 +29,7 @@ ap.add_argument("--pace", type=float, default=1.03)
 a = ap.parse_args()
 if a.hour is not None: H = a.hour
 else:   # a riding afternoon/evening (14:00-20:00 local) on race day 2-10, so photos and the day recap look real
-    rnd = random.Random(a.seed); H = (rnd.randint(2, 10) - 1) * 24 + rnd.uniform(14, 20) - 10
+    rnd = random.Random(a.seed); H = (rnd.randint(2, 10) - 1) * 24 + rnd.uniform(14, 20) - 8
 
 def offset(km): return -7 if km >= BCS_KM else -8
 def km_at(h):

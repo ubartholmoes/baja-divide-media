@@ -22,7 +22,7 @@ W, H, SS = 1080, 1920, 3
 TERRA, SAND, GOLD, NIGHT, CACTUS = (217, 98, 43), (242, 211, 160), (244, 184, 96), (26, 18, 11), (143, 176, 122)
 GREEN, RED = (170, 214, 140), (238, 120, 70)
 D = json.load(open(os.path.join(KIT, "route_data.json"), encoding="utf-8")); ROUTE = D["route_km"]; TR = D["track"]
-START_UTC = dt.datetime(2026, 12, 30, 18, 0, tzinfo=dt.timezone.utc)      # 30.12.2026 10:00 PST, Tecate
+START_UTC = dt.datetime(2026, 12, 30, 16, 0, tzinfo=dt.timezone.utc)      # 30.12.2026 08:00 PST, Tecate
 RECORD_H, BCS_KM = 253.4, 1180
 FILES = {"Anton": "anton-latin-400-normal.woff", "Archivo Black": "archivo-black-latin-400-normal.woff",
          "Inter ExtraBold": "inter-latin-800-normal.woff", "Inter Bold": "inter-latin-700-normal.woff"}
@@ -165,9 +165,9 @@ if HAS_CHART:
            font("Inter ExtraBold", 24), col + (255,), 2, "rs")
     X0, X1 = L, R_; days_total = max(11, day)
     gmax = max(2.0, max(abs(g) for _, g in gap)) * 1.15
-    # x = hours since local midnight before the start (start 10:00), so the day ticks sit on local midnights
+    # x = hours since local midnight before the start (start 08:00), so the day ticks sit on local midnights
     # and match the day numbers above (calendar day, local time; BCS shifts that by 1 h – too small to see)
-    X = lambda h: X0 + (h + 10) / (days_total * 24) * (X1 - X0)
+    X = lambda h: X0 + (h + 8) / (days_total * 24) * (X1 - X0)
     Y = lambda g: (cy0 + cy1) / 2 - g / gmax * (cy1 - cy0) / 2
     big = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0)); b = ImageDraw.Draw(big)
     for dd in range(1, days_total):                                          # day grid
