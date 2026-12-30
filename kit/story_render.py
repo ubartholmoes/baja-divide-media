@@ -154,8 +154,8 @@ elif a.live == "B":  # small LIVE TRACKING label, big URL, tiny "Link in Bio" un
 else:
     # before the start: countdown "T–17" (days until 30.12.) instead of the km figure, "ROAD TO BAJA" next to it
     ref = shot.date() if shot else dt.date.today()
-    tminus = a.tminus if a.tminus is not None else ((START - ref).days if km is None and day is None and ref < START else None)
-    if km is None and tminus is not None and tminus > 0:
+    tminus = a.tminus if a.tminus is not None else ((START - ref).days if day is None and ref < START else None)
+    if tminus is not None and tminus > 0:   # pre-start countdown wins even at the start line (photo snapped to km 0)
         km_txt = f"T\u2013{tminus}"
         parts_pre = ["ROAD TO BAJA"]
     else:
