@@ -50,6 +50,7 @@ def hm(h): h = abs(h); return f"{int(h)}:{int(round((h - int(h)) * 60)):02d}"
 ap = argparse.ArgumentParser()
 ap.add_argument("photo"); ap.add_argument("out")
 ap.add_argument("--feed"); ap.add_argument("--day", type=int)
+ap.add_argument("--gap-cap", type=float, help="show '> N H' instead of the exact gap when it is larger")
 ap.add_argument("--from-day", type=int, help="combine days FROM_DAY..DAY into one recap")
 ap.add_argument("--km-from", type=float); ap.add_argument("--km-to", type=float); ap.add_argument("--ride-h", type=float)
 ap.add_argument("--overlay", type=int, default=215)
@@ -172,7 +173,7 @@ cy0, cy1 = PH + 548, PH + 668
 if HAS_CHART:
     now_gap = gap[-1][1]; ahead = now_gap >= 0; col = GREEN if ahead else RED
     spaced(d, (L, cy0 - 26), "VS. FKT RECORD", font("Inter ExtraBold", 21), SAND + (200,), 3)
-    spaced(d, (R_, cy0 - 26), ("▲ " if ahead else "▼ ") + hm(now_gap) + (" H AHEAD" if ahead else " H BEHIND"),
+    spaced(d, (R_, cy0 - 26), ("▲ " if ahead else "▼ ") + (f"> {a.gap_cap:g}" if a.gap_cap and abs(now_gap) > a.gap_cap else hm(now_gap)) + (" H AHEAD OF FKT PACE" if ahead else " H BEHIND FKT PACE"),
            font("Inter ExtraBold", 24), col + (255,), 2, "rs")
     X0, X1 = L, R_; days_total = max(11, day)
     gmax = max(2.0, max(abs(g) for _, g in gap)) * 1.15

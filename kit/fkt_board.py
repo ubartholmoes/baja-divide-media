@@ -30,6 +30,7 @@ def font(name, size):
 ap = argparse.ArgumentParser()
 ap.add_argument("photo"); ap.add_argument("out")
 ap.add_argument("--km", type=float); ap.add_argument("--day", type=int); ap.add_argument("--time")
+ap.add_argument("--gap-cap", type=float, help="show '> N H' instead of the exact gap when it is larger")
 ap.add_argument("--record-h", type=float, default=253.4); ap.add_argument("--start", default="2026-12-30 08:00")
 a = ap.parse_args()
 
@@ -184,7 +185,8 @@ spaced(d, (R_, 760), f"{nk(climbed)} / {nk(climb_total)} M CLIMBED", font("Inter
 yb = 1330
 if delta is not None:
     ahead = delta <= 0; col = GREEN if ahead else RED
-    spaced(d, (L, yb), ("▲ " if ahead else "▼ ") + hm(delta) + " H", font("Anton", 112), col + (255,), 0)
+    gtxt = f"> {a.gap_cap:g}" if a.gap_cap and abs(delta) > a.gap_cap else hm(delta)
+    spaced(d, (L, yb), ("▲ " if ahead else "▼ ") + gtxt + " H", font("Anton", 112), col + (255,), 0)
     spaced(d, (L, yb + 46), "AHEAD OF FKT PACE" if ahead else "BEHIND FKT PACE", font("Inter ExtraBold", 28), col + (255,), 3)
     spaced(d, (L, yb + 92), "RECORD  10 D 13 H 24 MIN", font("Inter Bold", 22), SAND + (200,), 2)
     spaced(d, (L, yb + 124), f"FKT DOT AT KM {nk(ghost_km)}", font("Inter Bold", 22), SAND + (200,), 2)
