@@ -50,6 +50,7 @@ def hm(h): h = abs(h); return f"{int(h)}:{int(round((h - int(h)) * 60)):02d}"
 ap = argparse.ArgumentParser()
 ap.add_argument("photo"); ap.add_argument("out")
 ap.add_argument("--feed"); ap.add_argument("--day", type=int)
+ap.add_argument("--from-day", type=int, help="combine days FROM_DAY..DAY into one recap")
 ap.add_argument("--km-from", type=float); ap.add_argument("--km-to", type=float); ap.add_argument("--ride-h", type=float)
 ap.add_argument("--overlay", type=int, default=215)
 ap.add_argument("--focus", type=float, default=0.5); ap.add_argument("--hfocus", type=float, default=0.5)
@@ -88,9 +89,10 @@ if a.feed:
     track = [(t, k) for t, k in snap(load_feed(a.feed)) if t >= START_UTC - dt.timedelta(minutes=30)]
     if not track: sys.exit("feed has no points on the route since the start")
     day = a.day or day_of(*track[-1])
-    today = [(t, k) for t, k in track if day_of(t, k) == day]
+    d0 = a.from_day or day
+    today = [(t, k) for t, k in track if d0 <= day_of(t, k) <= day]
     if not today: sys.exit(f"no points for day {day}")
-    before = [k for t, k in track if day_of(t, k) < day]
+    before = [k for t, k in track if day_of(t, k) < d0]
     k0, k1 = (before[-1] if before else 0.0), today[-1][1]
     ride = sum((t2 - t1).total_seconds() for (t1, ka), (t2, kb) in zip(today, today[1:])
                if kb - ka > 0.5 and (t2 - t1).total_seconds() < 3 * 3600) / 3600
@@ -98,6 +100,7 @@ if a.feed:
 else:
     if a.km_from is None or a.km_to is None or not a.day: sys.exit("need --feed, or --day --km-from --km-to [--ride-h]")
     day, k0, k1, ride, end_local = a.day, a.km_from, a.km_to, a.ride_h, None
+    d0 = a.from_day or day
 gain = at(climb, k1) - at(climb, k0)
 # gap to the record at every feed point (h > 0 = ahead)
 gap = [((t - START_UTC).total_seconds() / 3600, record_h_at(k, ROUTE, RECORD_H) - (t - START_UTC).total_seconds() / 3600)
@@ -134,9 +137,11 @@ d = ImageDraw.Draw(canvas); L, R_ = 64, W - 64
 
 # ---------- headline ----------
 d.rectangle([L, PH, L + 90, PH + 5], fill=GOLD + (255,))
-x = spaced(d, (L, PH + 132), f"DAY {day}", font("Anton", 132), SAND + (255,), 0)
+RANGE = d0 != day
+x = spaced(d, (L, PH + 132), f"DAY {d0}–{day}" if RANGE else f"DAY {day}", font("Anton", 132), SAND + (255,), 0)
 spaced(d, (x + 24, PH + 132), "RECAP", font("Anton", 56), GOLD + (255,), 4)
 date_s = end_local.strftime("%d.%m.%Y") if end_local else (dt.date(2026, 12, 29) + dt.timedelta(days=day)).strftime("%d.%m.%Y")
+if RANGE: date_s = (dt.date(2026, 12, 29) + dt.timedelta(days=d0)).strftime("%d.") + "–" + date_s
 spaced(d, (R_, PH + 132), date_s, font("Inter Bold", 22), SAND + (190,), 3, "rs")
 def where(k):
     n = place_at(k)
@@ -146,7 +151,13 @@ def where(k):
 spaced(d, (L, PH + 182), f"{where(k0)}  →  {where(k1)}", font("Inter ExtraBold", 27), TERRA + (255,), 2)
 
 # ---------- 2x2 stats ----------
-cells = [(nk(k1 - k0), "KM", "TODAY"), (nk(gain), "M", "CLIMBED TODAY"),
+if RANGE:
+    el = ((today[-1][0] - max(START_UTC, today[0][0] if k0 else START_UTC)).total_seconds() / 3600) if a.feed else None
+    cells = [(nk(k1 - k0), "KM", f"DAYS {d0}–{day}" + ("" if k0 else f" · {k1 / ROUTE * 100:.0f} %")), (nk(gain), "M", "CLIMBED"),
+             ((hm(ride) if ride else "–"), "H", "RIDING TIME"),
+             ((hm(el), "H", "RACE TIME") if (el and not k0) else (nk(k1), "KM", f"TOTAL · {k1 / ROUTE * 100:.0f} %"))]
+else:
+    cells = [(nk(k1 - k0), "KM", "TODAY"), (nk(gain), "M", "CLIMBED TODAY"),
          ((hm(ride) if ride else "–"), "H", "RIDING TIME"), (nk(k1), "KM", f"TOTAL · {k1 / ROUTE * 100:.0f} %")]
 cw = (R_ - L) / 2
 for i, (v, unit, lbl) in enumerate(cells):
@@ -171,7 +182,7 @@ if HAS_CHART:
     Y = lambda g: (cy0 + cy1) / 2 - g / gmax * (cy1 - cy0) / 2
     big = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0)); b = ImageDraw.Draw(big)
     for dd in range(1, days_total):                                          # day grid
-        b.line([(X(dd * 24 - 10) * SS, cy0 * SS), (X(dd * 24 - 10) * SS, cy1 * SS)], fill=SAND + (28,), width=1 * SS)
+        b.line([(X(dd * 24 - 8) * SS, cy0 * SS), (X(dd * 24 - 8) * SS, cy1 * SS)], fill=SAND + (28,), width=1 * SS)
     z = Y(0)
     pts = [(X(h) * SS, Y(g) * SS) for h, g in gap]
     up = [(x, min(y, z * SS)) for x, y in pts]; dn = [(x, max(y, z * SS)) for x, y in pts]
@@ -185,7 +196,7 @@ if HAS_CHART:
     spaced(d, (X1, z - 8), "FKT PACE", font("Inter Bold", 16), SAND + (170,), 2, "rs")
     fd = font("Inter Bold", 16)
     for dd in range(1, days_total + 1):
-        d.text((X((dd - 0.5) * 24 - 10), cy1 + 24), str(dd), font=fd, fill=SAND + (150 if dd != day else 255,), anchor="ms")
+        d.text((X((dd - 0.5) * 24 - 8), cy1 + 24), str(dd), font=fd, fill=SAND + (150 if not (d0 <= dd <= day) else 255,), anchor="ms")
 
 # ---------- route bar with today's stretch ----------
 by = BY; bx0, bx1 = L, R_
